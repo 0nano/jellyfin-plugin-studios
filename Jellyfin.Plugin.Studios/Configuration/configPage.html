@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Studios</title>
+</head>
+<body>
+    <div id="StudiosConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+        <div data-role="content">
+            <div class="content-primary">
+                <form id="StudiosConfigForm">
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="Enabled" name="Enabled" type="checkbox" is="emby-checkbox" />
+                            <span>Show the Studios section on the home page</span>
+                        </label>
+                    </div>
+                    <h2>Studios</h2>
+                    <div class="fieldDescription">
+                        One card per studio on the home page. The patterns are the studio names found in the
+                        metadata of your movies and series; several variations of the same studio can be
+                        listed, separated by ';' (e.g. "Disney;Walt Disney Pictures").
+                    </div>
+                    <div id="studiosList"></div>
+                    <div>
+                        <button is="emby-button" type="button" id="addStudio" class="raised block emby-button">
+                            <span>Add a studio</span>
+                        </button>
+                    </div>
+                    <br />
+                    <div>
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                            <span>Save</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <script type="text/javascript">
+            var StudiosConfig = {
+                pluginUniqueId: '0aa32606-14b4-4b84-aabf-250fe5519bf9'
+            };
+
+            function createStudioRow(studio) {
+                var row = document.createElement('div');
+                row.className = 'studioRow';
+                row.style.cssText = 'border:1px solid #444;border-radius:6px;padding:10px;margin:8px 0;';
+
+                function field(labelText, value, placeholder) {
+                    var container = document.createElement('div');
+                    container.className = 'inputContainer';
+                    var label = document.createElement('label');
+                    label.className = 'inputLabel';
+                    label.textContent = labelText;
+                    var input = document.createElement('input');
+                    input.setAttribute('is', 'emby-input');
+                    input.className = 'emby-input';
+                    input.type = 'text';
+                    input.value = value || '';
+                    input.placeholder = placeholder || '';
+                    input.setAttribute('data-field', labelText === 'Name' ? 'Name' : labelText === 'Patterns' ? 'Patterns' : labelText === 'Logo color' ? 'LogoColor' : 'LogoText');
+                    container.appendChild(label);
+                    container.appendChild(input);
+                    row.appendChild(container);
+                    return input;
+                }
+
+                field('Name', studio.Name, 'Disney');
+                field('Patterns', studio.Patterns, 'Disney;Walt Disney Pictures');
+                field('Logo color', studio.LogoColor, '#113ccf');
+                field('Logo text', studio.LogoText, 'D (optional)');
+
+                var removeButton = document.createElement('button');
+                removeButton.setAttribute('is', 'emby-button');
+                removeButton.type = 'button';
+                removeButton.className = 'raised emby-button';
+                removeButton.textContent = 'Remove';
+                removeButton.addEventListener('click', function () {
+                    row.remove();
+                });
+                row.appendChild(removeButton);
+                return row;
+            }
+
+            function renderStudios(studios) {
+                var list = document.querySelector('#studiosList');
+                list.innerHTML = '';
+                (studios || []).forEach(function (studio) {
+                    list.appendChild(createStudioRow(studio));
+                });
+            }
+
+            document.querySelector('#StudiosConfigPage')
+                .addEventListener('pageshow', function () {
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(StudiosConfig.pluginUniqueId).then(function (config) {
+                        document.querySelector('#Enabled').checked = config.Enabled !== false;
+                        renderStudios(config.Studios);
+                        Dashboard.hideLoadingMsg();
+                    });
+                });
+
+            document.querySelector('#addStudio')
+                .addEventListener('click', function () {
+                    document.querySelector('#studiosList').appendChild(createStudioRow({ Name: '', Patterns: '', LogoColor: '#3f3f3f', LogoText: '' }));
+                });
+
+            document.querySelector('#StudiosConfigForm')
+                .addEventListener('submit', function (e) {
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(StudiosConfig.pluginUniqueId).then(function (config) {
+                        config.Enabled = document.querySelector('#Enabled').checked;
+                        config.Studios = Array.prototype.map.call(document.querySelectorAll('#studiosList .studioRow'), function (row) {
+                            var values = {};
+                            Array.prototype.forEach.call(row.querySelectorAll('input[data-field]'), function (input) {
+                                values[input.getAttribute('data-field')] = input.value;
+                            });
+                            return {
+                                Name: values.Name || '',
+                                Patterns: values.Patterns || '',
+                                LogoColor: values.LogoColor || '#3f3f3f',
+                                LogoText: values.LogoText || ''
+                            };
+                        }).filter(function (studio) {
+                            return studio.Name.trim().length > 0;
+                        });
+                        ApiClient.updatePluginConfiguration(StudiosConfig.pluginUniqueId, config).then(function (result) {
+                            Dashboard.processPluginConfigurationUpdateResult(result);
+                        });
+                    });
+
+                    e.preventDefault();
+                    return false;
+                });
+        </script>
+    </div>
+</body>
+</html>

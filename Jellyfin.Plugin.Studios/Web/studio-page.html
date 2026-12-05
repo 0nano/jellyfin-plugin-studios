@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Studio</title>
+    <style>
+        body { background: #101010; color: #eee; font-family: sans-serif; margin: 0; padding: 0 2em 3em; }
+        a { color: #00a4dc; text-decoration: none; }
+        h1 { display: flex; align-items: center; gap: 0.5em; }
+        .logoBadge { display: inline-flex; width: 1.6em; height: 1.6em; border-radius: 8px; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 0.9em; }
+        h2 { border-bottom: 1px solid #333; padding-bottom: 0.3em; }
+        .grid { display: flex; flex-wrap: wrap; gap: 1em; }
+        .itemCard { width: 150px; cursor: pointer; }
+        .itemCard img, .itemFallback { width: 150px; height: 225px; border-radius: 8px; object-fit: cover; background: #222; display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px; box-sizing: border-box; }
+        .itemName { margin-top: 0.4em; font-size: 0.9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .empty { color: #888; }
+    </style>
+</head>
+<body>
+    <p><a href="/web/">&larr; Home</a></p>
+    <h1><span id="logoBadge" class="logoBadge"></span><span id="studioName">Studio</span></h1>
+    <h2>Movies</h2>
+    <div id="movies" class="grid"></div>
+    <h2>TV Shows</h2>
+    <div id="series" class="grid"></div>
+    <script src="/Studios/web/studio-page.js"></script>
+</body>
+</html>
