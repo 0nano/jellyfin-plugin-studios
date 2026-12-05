@@ -1,0 +1,20 @@
+---
+name: "Studios"
+guid: "0aa32606-14b4-4b84-aabf-250fe5519bf9"
+version: "1.0.0.0"
+targetAbi: "12.0.0.0"
+framework: "net10.0"
+overview: "Adds a home page section with one card per major studio (Disney, Netflix, Universal, ...)"
+description: >
+  Adds a "Studios" section to the Jellyfin home page with a card for each configured
+  studio. Clicking a card opens a page listing the matching movies and TV series,
+  separated into two groups. Studios are matched against the studio metadata of
+  movies and series using configurable patterns (several variations of a studio
+  name separated by ';'). A default selection of major studios is pre-filled in the
+  plugin settings and can be edited freely.
+category: "General"
+owner: "0nano"
+artifacts:
+- "Jellyfin.Plugin.Studios.dll"
+changelog: >
+  Initial release for Jellyfin 12.x.
